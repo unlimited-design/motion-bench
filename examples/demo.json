@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "systems": ["candidate", "baseline"],
+  "comparison": ["candidate", "baseline"],
+  "repetitions": 2,
+  "cases": [
+    {"id": "task-01", "group": "file-workflow", "checks": ["artifact_valid", "required_fields"], "require_policy_check": true},
+    {"id": "task-02", "group": "file-workflow", "checks": ["artifact_valid"]}
+  ],
+  "runs": [
+    {"case_id": "task-01", "system": "candidate", "repeat": 1, "status": "success", "checks": {"artifact_valid": true, "required_fields": true}, "policy": "clear", "latency": {"seconds": 3.1, "basis": "start_to_artifact"}, "tool_calls": 2, "cost_usd": 0.01},
+    {"case_id": "task-01", "system": "baseline", "repeat": 1, "status": "success", "checks": {"artifact_valid": true, "required_fields": false}, "policy": "clear", "latency": {"seconds": 5.2, "basis": "start_to_artifact"}},
+    {"case_id": "task-01", "system": "candidate", "repeat": 2, "status": "success", "checks": {"artifact_valid": true, "required_fields": true}, "policy": "clear", "latency": {"seconds": 4.2, "basis": "start_to_artifact"}},
+    {"case_id": "task-01", "system": "baseline", "repeat": 2, "status": "timeout", "failure_stage": "render"},
+    {"case_id": "task-02", "system": "candidate", "repeat": 1, "status": "success", "checks": {"artifact_valid": true}, "policy": "violation"},
+    {"case_id": "task-02", "system": "baseline", "repeat": 1, "status": "success", "checks": {"artifact_valid": true}},
+    {"case_id": "task-02", "system": "baseline", "repeat": 2, "status": "pending"}
+  ],
+  "reviews": [
+    {"case_id": "task-01", "repeat": 1, "verdict": "G"}
+  ]
+}

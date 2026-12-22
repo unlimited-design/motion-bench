@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.coverage
+build/
+dist/
+
+# Keep private inputs, evaluations and generated artifacts out of Git.
+/data/
+/runs/
+/reports/
+/artifacts/
+*.local.json
+.env
+.env.*
+*.mp4
+*.mov
+*.webm
+*.png
+*.jpg
+*.jpeg
+*.zip
+*.pem
+*.key

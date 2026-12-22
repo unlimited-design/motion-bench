@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "systems": ["candidate", "baseline"],
+  "comparison": ["candidate", "baseline"],
+  "repetitions": 1,
+  "review_mode": "blind",
+  "cases": [
+    {
+      "id": "demo-human", "group": "single_subject", "track": "human_motion",
+      "difficulty": "easy", "input_type": "image_query",
+      "checks": ["At least two alternating footfalls are visible", "The camera keeps both feet in frame"]
+    },
+    {
+      "id": "demo-objects", "group": "multiple_objects", "track": "object_motion",
+      "difficulty": "medium", "input_type": "text",
+      "checks": ["The second ball moves only after visible contact", "The gate stays in the same position"]
+    },
+    {
+      "id": "demo-animal", "group": "single_subject", "track": "animal_motion",
+      "difficulty": "hard", "input_type": "image_query",
+      "checks": ["The animal clears the obstacle without intersecting it"]
+    }
+  ],
+  "runs": [
+    {"case_id": "demo-human", "system": "candidate", "repeat": 1, "status": "success",
+     "checks": {"At least two alternating footfalls are visible": true, "The camera keeps both feet in frame": null},
+     "latency": {"seconds": 14.4, "basis": "job_wall_time"}},
+    {"case_id": "demo-human", "system": "baseline", "repeat": 1, "status": "success",
+     "checks": {"At least two alternating footfalls are visible": false, "The camera keeps both feet in frame": true},
+     "latency": {"seconds": 16.8, "basis": "job_wall_time"}},
+    {"case_id": "demo-objects", "system": "candidate", "repeat": 1, "status": "success",
+     "checks": {"The second ball moves only after visible contact": true, "The gate stays in the same position": true}},
+    {"case_id": "demo-objects", "system": "baseline", "repeat": 1, "status": "success",
+     "checks": {"The second ball moves only after visible contact": false, "The gate stays in the same position": true}},
+    {"case_id": "demo-animal", "system": "candidate", "repeat": 1, "status": "failed", "failure_stage": "render"},
+    {"case_id": "demo-animal", "system": "baseline", "repeat": 1, "status": "success",
+     "checks": {"The animal clears the obstacle without intersecting it": true}}
+  ],
+  "reviews": [{"case_id": "demo-objects", "repeat": 1, "verdict": "G"}]
+}

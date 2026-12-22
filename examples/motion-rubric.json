@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "cases": {
+    "demo-human": {
+      "At least two alternating footfalls are visible": ["articulation"],
+      "The camera keeps both feet in frame": ["camera"]
+    },
+    "demo-objects": {
+      "The second ball moves only after visible contact": ["timing", "contact_physics"],
+      "The gate stays in the same position": ["object_coordination"]
+    },
+    "demo-animal": {
+      "The animal clears the obstacle without intersecting it": ["trajectory", "spatial_continuity"]
+    }
+  }
+}
