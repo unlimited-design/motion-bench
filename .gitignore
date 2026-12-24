@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 .pytest_cache/
 .coverage
+.local-*/
 build/
 dist/
 
@@ -12,6 +13,14 @@ dist/
 /runs/
 /reports/
 /artifacts/
+report.html
+results.json
+direct_url.json
+*.whl
+*.ppm
+*.log
+.idea/
+.vscode/
 *.local.json
 .env
 .env.*

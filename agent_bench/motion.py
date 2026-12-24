@@ -38,6 +38,9 @@ def rubric_tags(rubric, cases):
 
 def motion_summary(data, *, rubric=None, tracks=()):
     systems, repeats, cases, runs, pair, _ = validated(data)
+    if rubric is None:
+        rubric = {"version": 1, "cases": {key: case["check_tags"] for key, case in cases.items()
+                                         if "check_tags" in case}}
     tags = rubric_tags(rubric, cases)
     available = {text(c.get("track", "unspecified")) for c in cases.values()}
     require(set(tracks) <= available, "requested track not present in benchmark")
