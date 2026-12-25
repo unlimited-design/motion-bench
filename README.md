@@ -1,14 +1,40 @@
 ![Motion Bench · 用同一组验收点，比较两版动作。](docs/brand/cover.png)
 
-# Motion Bench：Unlimited_motion 视频生成评测
+[Unlimited Design](https://github.com/unlimited-design)　/　[Studio](https://github.com/unlimited-design/unlimited-studio) · [Motion](https://github.com/unlimited-design/unlimited-motion) · **Bench**　　 [![Bench 测试](https://github.com/unlimited-design/motion-bench/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/unlimited-design/motion-bench/actions/workflows/ci.yml)
 
-Motion Bench 用于评估 **Unlimited_motion 生成的视频是否按指令完成了动作**。用同一批任务对比 Unlimited_motion 的新旧版本，或把其他视频生成系统作为基线，可以看出哪些动作有改善、哪些场景出现了退步。
+**Motion Bench** 帮你对照两段视频，检查动作有没有按要求完成。比如让园丁搬起花盆，评审要看他是否屈膝伸手、双手是否一直扶住盆沿、最后有没有站直并把花盆举到腰部。
 
-例如，`HUM-01` 要求园丁搬起花盆。除了检查视频能否播放，评审还要看三个动作：园丁是否屈膝伸手、花盆离地时双手是否始终扶住盆沿、最后是否站直并将花盆举到腰部。报告保留两侧视频和逐项证据，方便复核具体差异。
+[**快速开始 →**](#快速开始) · [对比两版成片](#对比两版成片) · [通用输入格式](#通用输入格式) · [发布前隐私检查](#发布前隐私检查)
 
-## 快速开始：对比 Unlimited_motion 新旧版本
+## 快速开始
 
-在仓库根目录运行以下命令。需要 Python 3.10+，无需第三方 Python 包；评审视频还需要本机 `ffmpeg`。本仓库提供题库和评测工具，不包含 Unlimited_motion 生成器或预先生成的评测视频。
+先用三个几何动画看懂报告。这个演示由本机合成两组短片，**使用预设分数**，无需 API Key，也不会调用生成模型或视觉裁判。
+
+准备 Python 3.10 或更高版本和支持 `libx264` 的 FFmpeg。直接运行源码无需安装第三方 Python 包。
+
+```bash
+git clone https://github.com/unlimited-design/motion-bench.git
+cd motion-bench
+python -m agent_bench run --dataset motion40 --limit 3 --judge demo --out reports/quick-demo
+```
+
+打开 `reports/quick-demo/report.html`。第一题要求圆点向右移动、在中间停顿，再回到起点。下方是演示报告的第一题，右侧第二个验收点预设为未通过。**截图中的分数仅说明如何读报告。**
+
+[![离线演示的第一题，左右为合成视频，下方列出三个验收点及预设判定](docs/brand/demo-report.webp)](docs/brand/demo-report.webp)
+
+正常运行后，报告应显示 3 道已评题，目录中有 `results.json` 和 `videos/` 下的 6 个无声 MP4。保留视频目录，报告通过相对路径播放原片。
+
+> 如果已经生成 MP4，但报告显示两侧均为 0 条解码成功，先检查 `ffmpeg -version`。本地验证中，FFmpeg 9.1 不识别采样器使用的 `-vsync`，换用 FFmpeg 7.1 后三题均通过解码。重新运行时请指定新的输出目录。
+
+| 目标 | 选用的输入 | 是否联网 |
+| --- | --- | --- |
+| 熟悉流程 | `motion40` 几何题与 `--judge demo` | 离线，分数预设 |
+| 比较真实版本 | `motion-scenes40`、两版成片与验收点 | 导出题库离线，视觉裁判接收题目和抽帧 |
+| 复核已有评审 | [结构化评审结果](#复用已有评审结果)与验收标签 | 离线汇总 |
+
+## 对比两版成片
+
+可以用 [Unlimited Motion](https://github.com/unlimited-design/unlimited-motion) 的不同版本，或把其他视频系统作为基线。Bench 提供题库、采样和评审工具。请自行准备两侧视频，或接入[符合协议的生成服务](#http-生成两路视频并自动评审)。
 
 ### 1. 导出同一套测试题
 
@@ -21,13 +47,13 @@ python -m agent_bench export-dataset --dataset motion-scenes40 \
 
 ### 2. 准备两版成片并盲评
 
-将每题的 `prompt` 分别交给两个版本的 Unlimited_motion，保持生成条件一致。内置题目的 `prompt` 已写明三个动作要求，不另传 `checks` 和 `check_tags` 字段。按题目 ID 保存 MP4，例如新版放在 `data/current/HUM-01.mp4`，旧版放在 `data/previous/HUM-01.mp4`。本地模式下 `--model` 和 `--baseline` 仅是报告标签，不会启动生成器。
+将每题的 `prompt` 分别交给两个版本的 Unlimited Motion，保持生成条件一致。内置题目的 `prompt` 已写明三个动作要求，不另传 `checks` 和 `check_tags` 字段。按题目 ID 保存 MP4，例如新版放在 `data/current/HUM-01.mp4`，旧版放在 `data/previous/HUM-01.mp4`。本地模式下 `--model` 和 `--baseline` 仅是报告标签，不会启动生成器。
 
 配置视觉裁判的 API 地址 `MOTION_BENCH_JUDGE_URL`、模型名 `MOTION_BENCH_JUDGE_MODEL` 和密钥 `MOTION_BENCH_API_KEY`。**评审会将题目、验收点和两侧视频抽帧发送到指定裁判服务，可能产生费用。** 确认允许外发后运行：
 
 ```bash
 python -m agent_bench run --dataset motion-scenes40 --limit 40 \
-  --model Unlimited_motion-current --baseline Unlimited_motion-previous \
+  --model unlimited-motion-current --baseline unlimited-motion-previous \
   --candidate-dir data/current --baseline-dir data/previous \
   --judge openai-compatible --judge-url "$MOTION_BENCH_JUDGE_URL" \
   --judge-model "$MOTION_BENCH_JUDGE_MODEL" --out reports/version-comparison
@@ -47,29 +73,18 @@ python -m agent_bench motion-report reports/version-comparison/results.json --tr
 
 从源码安装：`python -m pip install .`，可使用 `agent-bench` 和 `motion-bench` 命令。无需安装即可 `python -m agent_bench run --help`。默认输出到 Git 忽略的 `reports/motion-bench/`；每次请指定新目录。
 
-### 离线演示（不评估 Unlimited_motion）
-
-没有成片或裁判服务时，可用支持 `libx264` 的 `ffmpeg` 合成演示视频：
-
-```bash
-python -m agent_bench run --dataset motion40 --limit 3 --judge demo --out reports/quick-demo
-# 安装后也可用：motion-bench run --dataset motion40 --limit 3 --judge demo
-```
-
-打开 `reports/quick-demo/report.html`，同目录有 `results.json` 和 `videos/` 下的 6 个无声 MP4。两侧均为合成视频，候选 3/3、基线 2/3 是预设分数，**不代表 Unlimited_motion 的实测表现**。`--judge demo` 忽略服务地址环境变量，不联网，不支持 `motion-scenes40`。
-
-`motion40` 是 40 道几何物体运动题，均为 `track=object_motion`、`input_type=text`。`--limit` 取前 1 至 40 题，默认 3。每题三个验收点、一个难度和一个题级主维度（轨迹、时序、接触、物体协调或空间连续性）。主维度不代替人工逐项标签。
+演示题库 `motion40` 含 40 道几何物体运动题，每题三个验收点。安装后也可以运行 `motion-bench run --dataset motion40 --limit 3 --judge demo`。演示裁判不支持 `motion-scenes40`。
 
 ### HTTP 生成两路视频并自动评审
 
-如果已将 Unlimited_motion 和基线系统接入同一个符合下方协议的生成服务，可以直接生成并评审。先通过安全方式在环境中配置 `MOTION_BENCH_GENERATOR_KEY` 和 `MOTION_BENCH_API_KEY`，不要把密钥填进命令或提交到仓库。将下面的示例 URL 和三个模型名替换为服务实际值；只有确认数据外发和费用后才运行。
+如果已将 Unlimited Motion 和基线系统接入同一个符合下方协议的生成服务，可以直接生成并评审。先通过安全方式在环境中配置 `MOTION_BENCH_GENERATOR_KEY` 和 `MOTION_BENCH_API_KEY`，不要把密钥填进命令或提交到仓库。将下面的示例 URL 和三个模型名替换为服务实际值；只有确认数据外发和费用后才运行。
 
 ```bash
 export MOTION_BENCH_GENERATOR_URL='https://generator.example/v1/generate'
 export MOTION_BENCH_JUDGE_URL='https://judge.example/v1'
 export MOTION_BENCH_JUDGE_MODEL='your-vision-model'
 python -m agent_bench run --dataset motion40 --limit 3 \
-  --model Unlimited_motion --baseline your-baseline \
+  --model unlimited-motion --baseline your-baseline \
   --generator-url "$MOTION_BENCH_GENERATOR_URL" --generator-key-env MOTION_BENCH_GENERATOR_KEY \
   --judge openai-compatible --judge-url "$MOTION_BENCH_JUDGE_URL" \
   --judge-model "$MOTION_BENCH_JUDGE_MODEL" --api-key-env MOTION_BENCH_API_KEY \
@@ -113,7 +128,7 @@ python -m agent_bench motion-report reports/quick-demo/results.json
 
 这里不加 `--video`。`motion-scenes40` 的运行结果已携带题库标签，直接运行 `motion-report` 即可；其他通用输入如需逐项维度统计，先用 `motion-template` 制作并人工填写标签，再给 `motion-report` 传 `--rubric`。
 
-## 复用 Unlimited_motion 已有评审结果
+## 复用已有评审结果
 
 把已核验、已评审的双视频报表放到本地 `data/`。`data/` 和 `reports/` 需预先创建，均被 Git 忽略。
 
